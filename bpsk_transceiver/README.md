@@ -31,6 +31,5 @@ This primitive BPSK modulation method was chosen because of its simplicity and a
 
 The design of the DSP/MCU board is covered [here](https://github.com/szoftveres/RF_instruments/tree/main/dsp_stm32H7).
 
-![dspboard](https://github.com/szoftveres/RF_instruments/blob/main/dsp_stm32H7/photo.jpg)
-
+![dspboard](https://raw.githubusercontent.com/szoftveres/RF_instruments/refs/heads/main/dsp_stm32H7/photo.jpg)
 
