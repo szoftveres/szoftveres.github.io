@@ -41,7 +41,7 @@ The design is covered [here](https://github.com/szoftveres/RF_instruments/tree/m
 
 -->> **[Schematics](https://github.com/szoftveres/RF_instruments/tree/main/dsp_stm32H7/schematics.pdf)** <<--
 
-![dspboard](https://github.com/szoftveres/RF_instruments/blob/main/dsp_stm32H7/photo.jpg)
+![dspboard](https://raw.githubusercontent.com/szoftveres/RF_instruments/refs/heads/main/dsp_stm32H7/photo.jpg)
 
 The microcontroller takes 800 samples of both (reference and measurement) 10 kHz IF signals simultaneously at 80 ksps and calculates the baseband complex measurements by mixing the IFs with a DDS-based LO in software; the result (complex reference- and measured baseband values) is sent to the host PC for further processing. A benefit of doing all the sample acquisition and IF processing on the microcontroller is that only several bytes need to be transferred to the host PC per each measurement point, hence the low baud rate of the USB UART is not a factor.
 
