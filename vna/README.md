@@ -1,6 +1,6 @@
 # 6 GHz Vector Network Analyzer
 
-[back](szoftveres.github.io)
+[[go back](../)]
 
 Specifications:
  * Frequency range: 23.5 MHz - 6 GHz, in 10 kHz steps
@@ -160,4 +160,5 @@ The same microstrip line, with its middle section widened to 6 mm:
 
 ![tdr_1_meas](tdr_2_meas.png)
 
+[[go back](../)]
 
