@@ -1,4 +1,4 @@
-Projects
+Projects I've enjoyed working on
 
 ## [6 GHz vector network analyzer](vna/README.md)
 
