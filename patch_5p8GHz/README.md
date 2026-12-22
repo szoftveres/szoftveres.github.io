@@ -58,7 +58,7 @@ The radiation pattern was measured in a simple indoor setup using two identical 
 
 ![design](meas_setup_tx.jpg)  ![design](meas_setup_rx.jpg)
 
-The transmitter is my [DIY 6 GHz signal generator](https://github.com/szoftveres/RF_instruments/tree/main/siggen), the receiver is a cheap TinySA Ultra. Results were plotted on a polar chart and revealed close match to the simulation:
+The transmitter is my [DIY 6 GHz signal generator](https://github.com/szoftveres/embedded_middleware/tree/main/deployments/siggen), the receiver is a cheap TinySA Ultra. Results were plotted on a polar chart and revealed close match to the simulation:
 
 ![design](measured_pattern.png)
 

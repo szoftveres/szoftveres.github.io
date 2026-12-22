@@ -35,15 +35,15 @@ Directional coupler prototype:
 
 ![coupler](coupler.jpg)
 
-I based the RF source design on my previous [RF signal generator](https://github.com/szoftveres/RF_instruments/tree/main/siggen) (MAX2871 PLL and BDA4700 attenuator), and appended it with the aforementioned directional coupler and LNAs, an ADL5802 mixer, a Qorvo QPC6324 high-isolation RF switch, and IF/baseband analog circuitry, to make it a functional vector network analyzer.
+I based the RF source design on my previous [RF signal generator](https://github.com/szoftveres/embedded_middleware/tree/main/deployments/siggen) (MAX2871 PLL and BDA4700 attenuator), and appended it with the aforementioned directional coupler and LNAs, an ADL5802 mixer, a Qorvo QPC6324 high-isolation RF switch, and IF/baseband analog circuitry, to make it a functional vector network analyzer.
 
 #### DSP / Controller Board
 
-The design is covered [here](https://github.com/szoftveres/RF_instruments/tree/main/dsp_stm32H7).
+The design is covered [here](https://github.com/szoftveres/embedded_middleware/tree/main/deployments/dsp_stm32H7).
 
--->> **[Schematics](https://github.com/szoftveres/RF_instruments/tree/main/dsp_stm32H7/schematics.pdf)** <<--
+-->> **[Schematics](https://github.com/szoftveres/embedded_middleware/tree/main/deployments/dsp_stm32H7/schematics.pdf)** <<--
 
-![dspboard](https://raw.githubusercontent.com/szoftveres/RF_instruments/refs/heads/main/dsp_stm32H7/photo.jpg)
+![dspboard](https://raw.githubusercontent.com/szoftveres/embedded_middleware/refs/heads/main/deployments/dsp_stm32H7/photo.jpg)
 
 The microcontroller takes 800 samples of both (reference and measurement) 10 kHz IF signals simultaneously at 80 ksps and calculates the baseband complex measurements by mixing the IFs with a DDS-based LO in software; the result (complex reference- and measured baseband values) is sent to the host PC for further processing. A benefit of doing all the sample acquisition and IF processing on the microcontroller is that only several bytes need to be transferred to the host PC per each measurement point, hence the low baud rate of the USB UART is not a factor.
 

@@ -6,7 +6,7 @@
 
 ## Zero-IF receiver
 
-Block Diagram ([DSP code](https://github.com/szoftveres/RF_instruments/blob/main/dsp_stm32H7/Src/bpsk_transceiver.c)):
+Block Diagram ([DSP code](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c)):
 
 ![block_diagram](BPSK_Rx_block_diagram.png)
 
@@ -31,9 +31,9 @@ This primitive BPSK modulation method was chosen because of its simplicity and a
 
 ## DSP Microcontroller
 
-The design of the DSP/MCU board is covered [here](https://github.com/szoftveres/RF_instruments/tree/main/dsp_stm32H7).
+The design of the DSP/MCU board is covered [here](https://github.com/szoftveres/embedded_middleware/tree/main/deployments/dsp_stm32H7).
 
-![dspboard](https://raw.githubusercontent.com/szoftveres/RF_instruments/refs/heads/main/dsp_stm32H7/photo.jpg)
+![dspboard](https://raw.githubusercontent.com/szoftveres/embedded_middleware/refs/heads/main/deployments/dsp_stm32H7/photo.jpg)
 
 [[go back](../)]
 
