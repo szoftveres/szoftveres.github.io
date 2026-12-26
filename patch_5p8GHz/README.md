@@ -114,7 +114,39 @@ To make things even simpler, neither the RF source, nor the power measurement to
 
 Measured gain of the 2x2 array at 5.8 GHz, using two built examples and the above method, is **+10.6 dBi**.
 
-With a 3D-printed radome and an [on-board LNA](https://github.com/szoftveres/RF_microwave/tree/main/Amplifier/bjt_5g8). The radome (0.5mm thick plastic) is a later addition and was not included in the simulations, hence its effects (slightly shifting the resonant frequency down) needs to be compensated for in later versions: 
+## On-board Rx LNA
+
+At 5.8 GHz, the RF signal attenuation of a shorter coaxial cable can make it necessary to put a low-noise amplifier directly at the antenna. Using a common RG316 coaxial cable, a 75cm (2.5") long section has ~1.5dB loss, so putting an LNA with a NF=1.5dB on the antenna PCB improves the noise margin if longer than 75cm of cable is being used.
+
+### Design
+
+![lna_schem](lna_schem.png)
+
+The design was created around the BFP640ESD SiGe BJT transistor (ft = ~46 GHz) and the same 4-layer service from OSHpark that the antenna is using. The small-signal S-parameters of the transistor are published by the manufacturer (up to 10 GHz), which enables optimizing the circuit within [simulation environment](https://qucsstudio.de/), before building:
+
+![lna_sim](lna_sim.png)
+
+The small-signal gain of the BJT is ft limited, and increases quite a bit towards the lower frequencies, which could make the LNA potentially unstable. This instability can be easily overcome by creating a low-frequency de-sensitizing environment: a radial stub creates a good RF ground for the 5.8 GHz operating band, and a damper 33 Ω resistor (also serves as the load for auto-biasing) dissipates all other frequencies and de-sensitizes the circuit.
+
+### Prototype build and performance
+
+![lna_proto_pic](lna_proto_pic.jpg)
+
+Gain is 11.5 dB (device is ft limited), S11 is broad band and satisfactory. Power supply is +3.3V and 10mA; RF performance parameters remain mostly constant between 2.7V and 4V power supply voltages.
+
+S-parameter measurement (using my DIY [VNA](../vna/))
+
+![lna_spar_meas](lna_spar_meas.png)
+
+### Integrating on the antenna
+
+The circuit also includes a discrete linear 3.3V voltage regulator that uses red LEDs as voltage reference and accepts power supply voltages between 4V and 12V.
+
+![lna_antenna_close](lna_antenna_close.jpg)
+
+## Radome
+
+The radome (0.5mm thick plastic) is a later addition and was not included in the simulations, hence its affects the performance (slightly shifting the resonant frequency down), which needs to be compensated for in later versions:
 
 ![radome](radome.jpg)
 
