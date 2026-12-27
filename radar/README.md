@@ -100,7 +100,7 @@ Radar equation:
 
 ![radar_eq](radar_eq.png)
 
-Calculating with 20 m² target radar cross-section (an average for a car), the noise-limited range is approximately *150 m*. Considering the Tx RF power used (+7 dBm, or 5 mW), this is a very decent figure.
+Calculating with 20 m² target radar cross-section (an average for a car), the noise-limited range is approximately **150 m**, which is a very decent figure, considering the low Tx RF power (+7 dBm, or 5 mW).
 
 ### ADC resolution
 

@@ -2,6 +2,8 @@
 
 [[go back](../)]
 
+## Introduction
+
 Hobby-level low-cost vector network analyzers (like the LiteVNA) are capable of reaching higher frequencies, but the inability to decrease the RF power level precludes any meaningful measurement on active small-signal devices, like LNAs, RFICs and active mixers. The RF output level of these basic VNAs is set at around 0 dBm, which drives many small-signal devices into their non-linear / compression region. Placing a passive attenuator between Port 1 of the VNA and the DUT is not a solution, because it attenuates the reflected waves too, resulting in a dramatic loss of (already limited) dynamic range of the S1,1 measurement.
 
 Adjustable RF output level is a premium VNA feature; a budget-class Siglent SNA5002A 4.5 GHz VNA costs somewhere near $10k.
