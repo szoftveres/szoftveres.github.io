@@ -1,4 +1,6 @@
-Projects I've enjoyed working on ([LinkedIn](https://www.linkedin.com/in/marton-kun-szabo-84b50a28))
+Projects I've enjoyed working on
+ * ([Github](https://github.com/szoftveres)
+ * ([LinkedIn](https://www.linkedin.com/in/marton-kun-szabo-84b50a28))
 
 ## [400 MHz - 6 GHz BPSK Transceiver](bpsk_transceiver/README.md)
 
