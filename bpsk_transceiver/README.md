@@ -30,7 +30,7 @@ DSP code: [bpsk_transceiver.c](https://github.com/szoftveres/embedded_middleware
 
 The continuous phase rotation (caused by the carrier mismatch between the transmitter and receiver) is de-rotated in [STM32 software](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c) using a complex multipler and a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop). A basic Costas-loop has two stable states, and is able to track slow phase rotation (using its NCO and complex multiplier) while not changing its state. State change happens due to an *abrupt* phase switch by 180° (BPSK symbol transition) that the NCO is unable to track. In other words, the difference between a phase change due to BPSK modulation vs. phase change due to carrier phase rotation, is the slew rate. Consequently, the entire signal chain (e.g. preceding IF stages, ADC sample rate) must have sufficiently broad bandwidth to allow abrupt changes.
 
-Time domain- and XY oscilloscope capture of baseband I and Q waveforms, showing continuously rotating phase (due to misaligned carrier), and abrupt 180° BPSK bit transitions:
+Oscilloscope connected to the I and Q outputs of the IF amplifiers, showing continuously rotating phase (due to misaligned carrier), and abrupt 180° BPSK bit transitions (time domain, and X-Y mode):
 
 ![scope_yt](scope_yt.jpg)  ![scope_xy](scope_xy.jpg)
 
