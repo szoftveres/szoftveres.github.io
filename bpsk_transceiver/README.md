@@ -30,6 +30,10 @@ The continuous phase rotation (caused by the carrier mismatch between the transm
 
 DSP code: [bpsk_transceiver.c](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c)
 
+Time domain- and XY oscilloscope capture of baseband I and Q waveforms, showing continuously rotating phase (due to misaligned carrier), and abrupt BPSK bit transitions:
+
+![scope_yt](scope_yt.jpg)  ![scope_xy](scope_xy.jpg)
+
 In this receiver, the ADC sampling rate is 160ksps and the Costas-loop has a phase angle resolution of 22.5° (1/16 of a full circle), consequently it can track up to +/- 10 kHz carrier offset; The MAX2871 PLL can be tuned in 10 kHz steps, so link can be established as long as the receiver is tuned to either of the adjacent frequencies (within 10 kHz) of a transmitter's mismatched carrier.
 
 The IF stages have a low cutoff frequency of ~200 Hz and a max. bandwidth of 1 MHz, which is more than enough to cause state change in the Costas-loop. The total analog IF AC gain is ~40 dB.
