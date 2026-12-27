@@ -6,19 +6,19 @@ A project using fundamental RF- and analog components (mixers, PLLs, IF amplifie
 
 ![sys](sys.jpg)
 
-**[-->> RF board schematics <<--](schem.pdf)**
-
 ## Design
 
-When building a digital transceiver from scratch and aiming for simplicity, usually three fundamental modulation methods are available to choose from: ASK, FSK and PSK. Of these three, ASK and FSK can be demodulated with non-coherent methods (i.e. slight carrier mismatch is allowed), however FSK is somewhat complicated to demodulate, and ASK has a disadvantage of the average carrier level being half of the peak (and strongly depends on the modulation content), imposing extra requirements on the RF design. PSK has the disadvantage of requiring carrier coherence between Rx and Tx sides, however carrier synchronization is achievable using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below). Carrier level of PSK is constant, and once synchronization is achieved betwen Rx and Tx, demodulation is a simple task.
+When building a digital transceiver from scratch and aiming for simplicity, usually three fundamental modulation methods are available to choose from: ASK, FSK and PSK. Of these three, ASK and FSK can be demodulated with non-coherent methods (i.e. slight carrier mismatch is allowed), however FSK is somewhat complicated to demodulate, and ASK has a disadvantage of the average transmitted power being half of the peak power (and strongly depends on the modulation content), imposing extra requirements on the RF design. PSK has the disadvantage of requiring carrier coherence between Rx and Tx sides, however carrier synchronization is achievable using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below). Carrier level of PSK is constant, and once synchronization is achieved betwen Rx and Tx, demodulation is a simple task.
 
-Carrier synchronization can be done at any stage inside the receiver. However, because I wanted to use a single PLL for tuning (Analog Devices MAX2871, continuous coverage from 24 MHz - 6 GHz), and adding a secondary IF and secondary VCO LO for carrier synchronization would have made the receiver much more complicated, I went with the zero-IF architecture.
+Carrier synchronization can be done at any stage inside the receiver. However, because I wanted to use a single PLL for tuning (Analog Devices MAX2871, continuous coverage from 24 MHz - 6 GHz), and adding a secondary IF and secondary VCO LO for carrier synchronization would have made the receiver much more complicated, I chose the zero-IF architecture.
+
+**[-->> RF board schematics <<--](schem.pdf)**
 
 ## Zero-IF receiver
 
-A zero-IF receiver is a direct-conversion type, but it downconverts the RF via two simultaneous paths (I and Q, or 0° and 90°). A carrier mismatch between the transmitter and receiver manifests itself as a continuous phase rotation, which is preserved in the I and Q baseband signals. These two paths needs to be amplified separately, then fed to the two simultaneously running ADCs of the microcontroller.
+A zero-IF receiver directly downconverts the RF signal to baseband I an Q signal paths (0° and 90°) using two RF mixers. A carrier mismatch between the transmitter and receiver manifests itself as a continuous phase rotation, which is preserved in the I and Q baseband signals. These two paths needs to be amplified separately, then be fed to the two simultaneously running ADCs of the microcontroller.
 
-Luckily, an off-the-shelf RF downconverting mixer (ADL5380) is conveniently available, it can be connected easily to the MAX2871 PLL, and it fits perfectly into the RF chain. Inside, it splits the LO signal (using polyphase filters) into I and Q omponents, and downconverts the RF signal into I and Q baseband paths.
+Luckily, an off-the-shelf RF downconverting mixer (ADL5380) is conveniently available, it can be connected easily to the MAX2871 PLL, and it fits perfectly into the RF chain. Inside, it splits the LO signal (using polyphase filters) into I and Q components, and downconverts the RF signal into I and Q baseband paths.
 
 ![adl5380](adl5380.png)
 
@@ -26,17 +26,17 @@ One of the most common problem with zero-IF receivers is the necessity of DC cou
 
 ![block_diagram](BPSK_Rx_block_diagram.png)
 
-The continuous phase rotation (caused by the carrier mismatch between the transmitter and receiver) is de-rotated in [STM32 software](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c) using a complex multipler and a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop). A basic Costas-loop has two stable states, and is able to track slow phase rotation (using its NCO and complex multiplier) while not changing its state. State change happens due to an *abrupt* phase switch by 180° (BPSK symbol transition) that the NCO is unable to track. In other words, the difference between a phase change due to BPSK modulation vs. phase change due to carrier phase rotation, is the slew rate. Consequently, the entire signal chain (e.g. preceding IF stages, ADC sample rate) must have sufficiently broad bandwidth to allow abrupt changes.
-
 DSP code: [bpsk_transceiver.c](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c)
 
-Time domain- and XY oscilloscope capture of baseband I and Q waveforms, showing continuously rotating phase (due to misaligned carrier), and abrupt BPSK bit transitions:
+The continuous phase rotation (caused by the carrier mismatch between the transmitter and receiver) is de-rotated in [STM32 software](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c) using a complex multipler and a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop). A basic Costas-loop has two stable states, and is able to track slow phase rotation (using its NCO and complex multiplier) while not changing its state. State change happens due to an *abrupt* phase switch by 180° (BPSK symbol transition) that the NCO is unable to track. In other words, the difference between a phase change due to BPSK modulation vs. phase change due to carrier phase rotation, is the slew rate. Consequently, the entire signal chain (e.g. preceding IF stages, ADC sample rate) must have sufficiently broad bandwidth to allow abrupt changes.
+
+Time domain- and XY oscilloscope capture of baseband I and Q waveforms, showing continuously rotating phase (due to misaligned carrier), and abrupt 180° BPSK bit transitions:
 
 ![scope_yt](scope_yt.jpg)  ![scope_xy](scope_xy.jpg)
 
 In this receiver, the ADC sampling rate is 160ksps and the Costas-loop has a phase angle resolution of 22.5° (1/16 of a full circle), consequently it can track up to +/- 10 kHz carrier offset; The MAX2871 PLL can be tuned in 10 kHz steps, so link can be established as long as the receiver is tuned to either of the adjacent frequencies (within 10 kHz) of a transmitter's mismatched carrier.
 
-The IF stages have a low cutoff frequency of ~200 Hz and a max. bandwidth of 1 MHz, which is more than enough to cause state change in the Costas-loop. The total analog IF AC gain is ~40 dB.
+The IF amplifiers have 40 dB gain, and allow signals between 200 Hz and 160 kHz through.
 
 The integral of the Costas-loop NCO control signal is directly related to the phase angle rotation speed of the incoming carrier, hence it can be direclty used to calculate and display the Tx/Rx carrier offset, in absolute +/- Hz value.
 
