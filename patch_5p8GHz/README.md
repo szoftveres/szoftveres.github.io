@@ -132,15 +132,13 @@ The small-signal gain of the BJT is ft limited, and increases quite a bit toward
 
 ![lna_proto_pic](lna_proto_pic.jpg)
 
-Gain is 11.5 dB (device is ft limited), S11 is broad band and satisfactory. Power supply is +3.3V and 10mA; RF performance parameters remain mostly constant between 2.7V and 4V power supply voltages.
-
-S-parameter measurement (using my DIY [VNA](../vna/))
+Measured gain is 11.5 dB (device is ft limited), S11 is broad band and satisfactory. Power supply is +3.3V and 10mA; RF performance parameters remain mostly constant between 2.7V and 4V power supply voltages. S-parameter measurement (using my DIY [VNA](../vna/))
 
 ![lna_spar_meas](lna_spar_meas.png)
 
 ### Integrating on the antenna
 
-The circuit also includes a discrete linear 3.3V voltage regulator that uses red LEDs as voltage reference and accepts power supply voltages between 4V and 12V.
+A fully discrete linear 3.3V voltage regulator is also included on the board (left unpopulated on the below photo). This regulator uses the on-board LED as voltage reference (and conveniently as a power indicator as well) and accepts power supply voltages between 4V and 12V.
 
 ![lna_antenna_close](lna_antenna_close.jpg)
 

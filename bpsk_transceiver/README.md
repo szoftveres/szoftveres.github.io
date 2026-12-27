@@ -2,24 +2,36 @@
 
 [[go back](../)]
 
+A project using fundamental RF- and analog components (mixers, PLLs, IF amplifiers, etc..), and software within an STM32 microcontroller, to build a general coverage BPSK transceiver.
+
 ![sys](sys.jpg)
+
+**[-->> RF board schematics <<--](schem.pdf)**
+
+## Desing
+
+When building a simple digital transceiver from scratch (and aiming for simplicity due to discrete build), three fundamental modulation methods exist to choose from: ASK, FSK and PSK. Of these three, AM and FM can be achieved without coherent demodulation (i.e. slight carrier mismatch is allowed), however FSK is somewhat complicated to demodulate, and ASK has a disadvantage of the average carrier level being half of the peak (and dependent on the modulation content), imposing extra requirements on the RF design. PSK has the disadvantage of requiring carrier coherence between Rx and Tx sides, however this is achievable using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below). Carrier level of PSK is constant, and once synchronization is achieved betwen Rx and Tx, demodulation is a simple task.
+
+Carrier synchronization can be achieved at any stage of the receiver. However, because I wanted to use a fixed-frequency PLL (MAX2871, continuous coverage from 24 MHz - 6 GHz) for tuning, and adding a secondary IF and secondary VCO LO for carrier synchronization would have made the receiver very complicated, I went with the zero-IF architecture.
 
 ## Zero-IF receiver
 
-Block Diagram ([DSP code](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c)):
+A zero-IF receiver is a direct-conversion type, but it downconverts the RF via two simultaneous paths (I and Q, or 0° and 90°). A carrier mismatch between the transmitter and receiver manifests itself as a continuous phase rotation, which the simulateneous I and Q baseband signals preserve. These two paths needs to be amplified separately, then fed to the two simultaneous ADCs of the microcontroller.
 
-![block_diagram](BPSK_Rx_block_diagram.png)
+Luckily, an off-the-shelf RF downconverting mixer (ADL5380) is conveniently available, it can be connected easily to the MAX2871 PLL, and it fits perfectly into the RF chain. Inside, it splits the LO signal (using polyphase filters) into I and Q omponents, and downconverts the RF signal into two, I and Q baseband paths.
 
 One of the most common problem with zero-IF receivers is the necessity of DC coupling of the baseband signal all the way from the mixer to the ADC through high-gain IF stages, which turns a small mixer DC offset into a massive DC overload at the ADCs. [This very inspirational artcle](https://s53mv.s56g.net/archive/p024.pdf) describes a zero-IF receiver that has AC-coupled IF stages and subsequent AC-coupled digitizer. The main idea is that as long as the transmitter makes sure that the received baseband I and Q signals have plenty of AC (and almost no DC) content (by [scrambling/whitening](https://en.wikipedia.org/wiki/Scrambler), [Manchester-coding](https://en.wikipedia.org/wiki/Manchester_code), etc..), AC coupling in the receiving IF stages is possible, assuming that the lowest frequencies of the baseband signal are kept well above the AC low cutoff frequency of the IF chain.
 
-The main clock frequency of the receiver is rarely synchronized with the transmitter, therefore a slight carrier offset (and continuous phase shift) persists between the Rx and Tx sides, which needs to be somehow detected and compensated for. The best tool for this is a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop), which is able track slow carrier phase drift, and fix it by counter-rotating the baseband I and Q signals using an NCO and a complex multiplier/rotator. A basic Costas-loop has two stable states, state change happens due to an *abrupt* phase switch by 180° (BPSK symbol transition) that the NCO is unable to track. Consequently, the preceding IF and RF stages must have sufficiently broad bandwidth.
+![block_diagram](BPSK_Rx_block_diagram.png)
+
+The main clock frequency of the receiver is rarely synchronized with the transmitter, therefore a slight carrier offset (and continuous phase shift) persists between the Rx and Tx sides, which needs to be somehow detected and compensated for. This is done in the STM32 software using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop), which is able track slow carrier phase drift, and fix it by counter-rotating the baseband I and Q signals using an NCO and a complex multiplier/rotator. A basic Costas-loop has two stable states, state change happens due to an *abrupt* phase switch by 180° (BPSK symbol transition) that the NCO is unable to track. Consequently, the preceding IF and RF stages must have sufficiently broad bandwidth.
+
+DSP code: [bpsk_transceiver.c](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c)
 
 In this receiver, the ADC sampling rate is 160ksps and the Costas-loop has a phase angle resolution of 22.5° (1/16 of a full circle), therefore it can track up to +/- 10 kHz carrier offset; The MAX2871 PLL can be tuned in 10 kHz steps, so link can be established as long as the receiver is tuned to either of the adjacent frequencies (within 10 kHz) of a transmitter's mismatched carrier.
 The IF stages have a low cutoff frequency of ~200 Hz and a max. bandwidth of 1 MHz, which is sufficient to support BPSK operation. The total IF AC gain is ~40 dB.
 
 The integral of the Costas-loop NCO control signal is directly related to the phase angle rotation speed of the incoming carrier, hence it can be direclty used to calculate and display the Tx/Rx carrier offset, in absolute +/- Hz value.
-
-**[-->> RF board schematics <<--](schem.pdf)**
 
 ## BPSK Transmitter
 
