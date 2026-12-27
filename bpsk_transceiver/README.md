@@ -20,18 +20,23 @@ A zero-IF receiver is a direct-conversion type, but it downconverts the RF via t
 
 Luckily, an off-the-shelf RF downconverting mixer (ADL5380) is conveniently available, it can be connected easily to the MAX2871 PLL, and it fits perfectly into the RF chain. Inside, it splits the LO signal (using polyphase filters) into I and Q omponents, and downconverts the RF signal into two, I and Q baseband paths.
 
+![adl5380](adl5380.png)
+
 One of the most common problem with zero-IF receivers is the necessity of DC coupling of the baseband signal all the way from the mixer to the ADC through high-gain IF stages, which turns a small mixer DC offset into a massive DC overload at the ADCs. [This very inspirational artcle](https://s53mv.s56g.net/archive/p024.pdf) describes a zero-IF receiver that has AC-coupled IF stages and subsequent AC-coupled digitizer. The main idea is that as long as the transmitter makes sure that the received baseband I and Q signals have plenty of AC (and almost no DC) content (by [scrambling/whitening](https://en.wikipedia.org/wiki/Scrambler), [Manchester-coding](https://en.wikipedia.org/wiki/Manchester_code), etc..), AC coupling in the receiving IF stages is possible, assuming that the lowest frequencies of the baseband signal are kept well above the AC low cutoff frequency of the IF chain.
 
 ![block_diagram](BPSK_Rx_block_diagram.png)
 
-The continuous phase rotation (caused by the carrier mismatch between the transmitter and receiver) is de-rotated in [STM32 software](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c) using a complex multipler and a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop). A basic Costas-loop has two stable states, and is able to track slow phase rotation (using its NCO and complex multiplier) while not changing states. State change happens due to an *abrupt* phase switch by 180° (BPSK symbol transition) that the NCO is unable to track. In other words, the difference between a phase change due to BPSK modulation vs. phase change due to carrier phase rotation is the slew rate of such change. Consequently, the entire signal chain (e.g. preceding IF stages, ADC sample rate) must have sufficiently broad bandwidth to allow such abrupt changes.
+The continuous phase rotation (caused by the carrier mismatch between the transmitter and receiver) is de-rotated in [STM32 software](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c) using a complex multipler and a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop). A basic Costas-loop has two stable states, and is able to track slow phase rotation (using its NCO and complex multiplier) while not changing its state. State change happens due to an *abrupt* phase switch by 180° (BPSK symbol transition) that the NCO is unable to track. In other words, the difference between a phase change due to BPSK modulation vs. phase change due to carrier phase rotation, is the slew rate. Consequently, the entire signal chain (e.g. preceding IF stages, ADC sample rate) must have sufficiently broad bandwidth to allow abrupt changes.
 
 DSP code: [bpsk_transceiver.c](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c)
 
-In this receiver, the ADC sampling rate is 160ksps and the Costas-loop has a phase angle resolution of 22.5° (1/16 of a full circle), therefore it can track up to +/- 10 kHz carrier offset; The MAX2871 PLL can be tuned in 10 kHz steps, so link can be established as long as the receiver is tuned to either of the adjacent frequencies (within 10 kHz) of a transmitter's mismatched carrier.
-The IF stages have a low cutoff frequency of ~200 Hz and a max. bandwidth of 1 MHz, which is sufficient to support BPSK operation. The total analog IF AC gain is ~40 dB.
+In this receiver, the ADC sampling rate is 160ksps and the Costas-loop has a phase angle resolution of 22.5° (1/16 of a full circle), consequently it can track up to +/- 10 kHz carrier offset; The MAX2871 PLL can be tuned in 10 kHz steps, so link can be established as long as the receiver is tuned to either of the adjacent frequencies (within 10 kHz) of a transmitter's mismatched carrier.
+
+The IF stages have a low cutoff frequency of ~200 Hz and a max. bandwidth of 1 MHz, which is more than enough to cause state change in the Costas-loop. The total analog IF AC gain is ~40 dB.
 
 The integral of the Costas-loop NCO control signal is directly related to the phase angle rotation speed of the incoming carrier, hence it can be direclty used to calculate and display the Tx/Rx carrier offset, in absolute +/- Hz value.
+
+Symbol rate is set to 2 kbaud, which allows convenient oversampling and matched filtering in the [receiver DSP code](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c); theoretical limit (using 160 ksps ADCs) is 80 kbaud, however this data rate comes at the expense of reduced link budget.
 
 ## BPSK Transmitter
 
