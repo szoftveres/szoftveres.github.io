@@ -132,7 +132,7 @@ The small-signal gain of the BJT is ft limited, and increases quite a bit toward
 
 ![lna_proto_pic](lna_proto_pic.jpg)
 
-Measured gain is 11.5 dB (device is ft limited), S11 is broad band and satisfactory. Power supply is +3.3V and 10mA; RF performance parameters remain mostly constant between 2.7V and 4V power supply voltages. S-parameter measurement (using my DIY [VNA](../vna/))
+Measured gain is 11.5 dB (device is ft limited), S11 is broad band and satisfactory. Power supply is +3.3V and 10mA; RF performance parameters remain mostly constant between 2.7V and 4V power supply voltages. S-parameter measurement (using my DIY [VNA](../vna/)):
 
 ![lna_spar_meas](lna_spar_meas.png)
 
