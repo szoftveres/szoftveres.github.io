@@ -2,15 +2,6 @@
 
 [[go back](../)]
 
-Specifications:
- * Frequency range: 23.5 MHz - 6 GHz, in 10 kHz steps
- * Output RF level range: min: - 35 dBm, max: - 5 dBm, in 0.25 dB steps
- * IF bandwidth: fixed 100 Hz
- * S11 dynamic range: >40 dB
- * S21 dynamic range: >70 dB
-
-## Motivation
-
 Hobby-level low-cost vector network analyzers (like the LiteVNA) are capable of reaching higher frequencies, but the inability to decrease the RF power level precludes any meaningful measurement on active small-signal devices, like LNAs, RFICs and active mixers. The RF output level of these basic VNAs is set at around 0 dBm, which drives many small-signal devices into their non-linear / compression region. Placing a passive attenuator between Port 1 of the VNA and the DUT is not a solution, because it attenuates the reflected waves too, resulting in a dramatic loss of (already limited) dynamic range of the S1,1 measurement.
 
 Adjustable RF output level is a premium VNA feature; a budget-class Siglent SNA5002A 4.5 GHz VNA costs somewhere near $10k.
@@ -19,7 +10,7 @@ Level-adjustable RF source inside the VNA opens up many possibilities, like bein
 
 ![boxed](boxed.jpg)
 
-## Description
+## Design
 
 ![photo2](vna_funcblock.png)
 
@@ -90,6 +81,13 @@ The dynamic range can be increased by measuring the signal leakage and including
 The result is a significant S2,1 dynamic range improvement on this VNA. Any further improvement can only be realistically expected by using proper shielding and ensuring adequate isolation.
 
 ![cal_iso_corrected](cal_iso_corrected.png)
+
+## Specifications
+ * Frequency range: 23.5 MHz - 6 GHz, in 10 kHz steps
+ * Output RF level range: min: - 35 dBm, max: - 5 dBm, in 1 dB steps
+ * IF bandwidth: fixed 100 Hz
+ * S11 dynamic range: >40 dB
+ * S21 dynamic range: >70 dB
 
 ## Measurements
 

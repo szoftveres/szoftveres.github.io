@@ -4,9 +4,9 @@
 
 Fully DIY (RF amplifiers, VCO, beamforming antennas, splitters, etc..) RF system, and GNU Octave digital signal processing algorithm.
 
-### Architecture
+### Design
 
-Architecturally the radar is conventional (standard), operating in the 902-928 MHz frequency band. The analog (baseband and sweep sync) signals are fed into a stereo audio line-in interface of a PC, recorded and saved as 48kHz sample rate stereo WAV file. The WAV file is then processed by the [processing script](fmcw_process.m).
+The radar operates in the 902-928 MHz frequency band. The analog (baseband and sweep sync) signals are fed into a stereo audio line-in interface of a PC, recorded and saved as 48kHz sample rate stereo WAV file. The WAV file is then processed by the [processing script](fmcw_process.m). Architecture diagram:
 
 ![arch](arch.png)
 

@@ -10,15 +10,15 @@ A project using fundamental RF- and analog components (mixers, PLLs, IF amplifie
 
 ## Desing
 
-When building a simple digital transceiver from scratch (and aiming for simplicity due to discrete build), three fundamental modulation methods exist to choose from: ASK, FSK and PSK. Of these three, AM and FM can be achieved without coherent demodulation (i.e. slight carrier mismatch is allowed), however FSK is somewhat complicated to demodulate, and ASK has a disadvantage of the average carrier level being half of the peak (and strongly depends on the modulation content), imposing extra requirements on the RF design. PSK has the disadvantage of requiring carrier coherence between Rx and Tx sides, however this is achievable using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below). Carrier level of PSK is constant, and once synchronization is achieved betwen Rx and Tx, demodulation is a simple task.
+When building a simple digital transceiver from scratch (and aiming for simplicity due to discrete build), three fundamental modulation methods exist to choose from: ASK, FSK and PSK. Of these three, AM and FM can be achieved without coherent demodulation (i.e. slight carrier mismatch is allowed), however FSK is somewhat complicated to demodulate, and ASK has a disadvantage of the average carrier level being half of the peak (and strongly depends on the modulation content), imposing extra requirements on the RF design. PSK has the disadvantage of requiring carrier coherence between Rx and Tx sides, however carrier synchronization is achievable using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below). Carrier level of PSK is constant, and once synchronization is achieved betwen Rx and Tx, demodulation is a simple task.
 
 Carrier synchronization can be achieved at any stage of the receiver. However, because I wanted to use a fixed-frequency PLL (Analog Devices MAX2871, continuous coverage from 24 MHz - 6 GHz) for tuning, and adding a secondary IF and secondary VCO LO for carrier synchronization would have made the receiver very complicated, I went with the zero-IF architecture.
 
 ## Zero-IF receiver
 
-A zero-IF receiver is a direct-conversion type, but it downconverts the RF via two simultaneous paths (I and Q, or 0° and 90°). A carrier mismatch between the transmitter and receiver manifests itself as a continuous phase rotation, which the simulateneous I and Q baseband signals preserve. These two paths needs to be amplified separately, then fed to the two simultaneous ADCs of the microcontroller.
+A zero-IF receiver is a direct-conversion type, but it downconverts the RF via two simultaneous paths (I and Q, or 0° and 90°). A carrier mismatch between the transmitter and receiver manifests itself as a continuous phase rotation, which the simulateneous I and Q baseband signals preserve. These two paths needs to be amplified separately, then fed to the two simultaneously running  ADCs of the microcontroller.
 
-Luckily, an off-the-shelf RF downconverting mixer (ADL5380) is conveniently available, it can be connected easily to the MAX2871 PLL, and it fits perfectly into the RF chain. Inside, it splits the LO signal (using polyphase filters) into I and Q omponents, and downconverts the RF signal into two, I and Q baseband paths.
+Luckily, an off-the-shelf RF downconverting mixer (ADL5380) is conveniently available, it can be connected easily to the MAX2871 PLL, and it fits perfectly into the RF chain. Inside, it splits the LO signal (using polyphase filters) into I and Q omponents, and downconverts the RF signal into I and Q baseband paths.
 
 ![adl5380](adl5380.png)
 
