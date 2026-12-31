@@ -136,15 +136,19 @@ Measured gain is 11.5 dB (device is ft limited), S11 is broad band and satisfact
 
 ![lna_spar_meas](lna_spar_meas.png)
 
-### Integrating on the antenna
+### Integrating on the antenna PCB
 
-A fully discrete linear 3.3V voltage regulator is also included on the board (left unpopulated on the below photo). This regulator uses the on-board LED as voltage reference (and conveniently as a power indicator as well) and accepts power supply voltages between 4V and 12V.
+A fully discrete linear 3.3V voltage regulator is also included on the board (left unpopulated on the below photo). This regulator uses a red LED as its main 1.8V voltage reference (and conveniently as a "power on" indicator as well) and accepts power supply voltages between 4V and 12V.
 
 ![lna_antenna_close](lna_antenna_close.jpg)
 
+Discrete voltage regulator:
+
+![regulator](regulator.png)
+
 ## Radome
 
-The radome (0.5mm thick plastic) is a later addition and was not included in the simulations, hence its affects the performance (slightly shifting the resonant frequency down), which needs to be compensated for in later versions:
+A 3D printed radome (0.5mm thick plastic) is a later addition and was not included in the simulations, hence its affects the performance (slightly shifting the resonant frequency down), which needs to be compensated for in later versions:
 
 ![radome](radome.jpg)
 

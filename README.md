@@ -10,4 +10,4 @@ Projects I've enjoyed working on
 
 ## [Experimental FMCW Radar](radar/README.md)
 
-## [Cascode BJT 915 MHz LNA and balanced amplifiers](cascode/README.md)
+## [Cascode BJT 915 MHz LNA and Balanced Amplifiers](cascode/README.md)

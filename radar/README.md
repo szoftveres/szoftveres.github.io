@@ -118,7 +118,7 @@ The [processing script](fmcw_process.m) detects each sweep by the sync signal, a
 
 The image is mostly showing static frequency components (horizontal lines) from stationary reflecting objects (nearby buildings, cars on driveways, etc..).
 
-These components can be characterized (e.g. by taking an initial measurement, or by calculating an average value for each component throughout the X-axis, etc..) and removed, resulting in an image that better highlights moving objects:
+This clutter can be removed (e.g. by taking an initial measurement, or by calculating an average value for each component throughout the X-axis, etc..), resulting in an image that better highlights moving objects:
 
 ![car_without_noise2](car_without_noise2.png)
 
@@ -137,7 +137,7 @@ The raw measurement shows two prominent radar echoes; the first one coming from 
 
 ![i90raw](i90raw.png)
 
-Removing the static components and post-processing unveils the moving vehicles. Cars appear from roughly the #10 mark (60m distance), where the slope and the steel wire fence don't block the signal any more, to the #30th mark on the Y axis (190m from the radar), as the radar signals pass underneath the road sign and reach so far before hitting the road surface. As it was anticipated from the above calculated achievable 150 m range for cars, there's not much return from beyond the road sign (which is also a major obstacle for the radar at this location). 
+Removing the static components and post-processing unveils the moving vehicles. Cars appear from roughly the #10 mark (60m distance), where the slope and the steel wire fence don't block the signal any more, to the #30th mark on the Y axis (190m from the radar), as the radar signal passes underneath the road sign and reaches so far before hitting the road surface. As it was anticipated from the above calculated achievable 150 m range for cars, there's not much return from beyond the road sign (which is also a major obstacle for the radar at this location).
 
 ![i90bridge](i90bridge.png)
 
