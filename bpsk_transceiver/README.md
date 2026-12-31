@@ -8,7 +8,7 @@ A project using fundamental RF- and analog components (mixers, PLLs, IF amplifie
 
 ## Design
 
-When building a basic, simple digital transceiver from scratch, usually three fundamental modulation methods are available: ASK, FSK and PSK. Of these three, ASK and FSK can be demodulated with non-coherent methods (i.e. slight carrier mismatch is allowed), however FSK is somewhat complicated to demodulate, and ASK has a disadvantage of the average transmitted power being half of the peak power (and strongly depends on the modulation content). PSK has the disadvantage of requiring carrier coherence between the receiver and transmitter, however carrier synchronization is achievable using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below). PSK uses a constant carrier level, and once synchronization is achieved betwen Rx and Tx, demodulation is a simple task.
+When building a basic, simple digital transceiver from scratch, usually three fundamental modulation methods are available: ASK, FSK and PSK. Of these three, ASK and FSK can be demodulated with non-coherent methods (i.e. slight carrier mismatch is allowed), however building an FSK modulator can make the transmitter overly complicated, and ASK has a disadvantage of the average transmitted power being the function of the modulated information (in theory, a data packet of all zeroes could result in the average transmitted RF power converging to zero). PSK has the disadvantage of requiring carrier coherence between the receiver and transmitter, however carrier synchronization is achievable using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below). PSK uses a constant carrier level, and once synchronization is achieved betwen Rx and Tx, demodulation is a simple task.
 
 Carrier synchronization can be done at any stage inside the receiver. However, because I wanted to make the receiver as simple as possible (single MAX2871 PLL for continuous tuning between 24 MHz - 6 GHz), and adding a secondary IF and secondary VCO for carrier synchronization would have made the receiver much more complicated, I chose the zero-IF architecture.
 
@@ -38,7 +38,7 @@ The IF amplifiers have 40 dB gain, and a bandwidth of 200 Hz to 160 kHz.
 
 The integral of the Costas-loop NCO control signal is directly related to the phase angle rotation speed of the incoming carrier, hence it can be direclty used to calculate and display the Tx/Rx carrier offset, in absolute +/- Hz value.
 
-Using 160 ksps ADCs, the theoretical maximum symbol rate is 80 kbaud, however the bottleneck is the signal processing throughput of the STM32 microcontroller. Therefore symbol rate is limited to 2 kbaud, which allows convenient oversampling and additional symbol matched filtering in the [receiver DSP code](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c).
+Using 160 ksps ADCs, the theoretical maximum symbol rate is 80 kbaud, however the bottleneck is the signal processing throughput capability of the STM32 microcontroller. Therefore symbol rate is limited to 4 kbaud, which allows convenient oversampling and additional symbol matched filtering in the [receiver DSP code](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c).
 
 ### Sensitivity and dynamic range
 

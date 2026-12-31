@@ -16,7 +16,7 @@ Level-adjustable RF source inside the VNA opens up many possibilities, like bein
 
 ![photo2](vna_funcblock.png)
 
-#### RF Board
+### RF Board
 
 ![rfboard1](rfboard1.jpg)
 
@@ -30,7 +30,7 @@ Directional coupler prototype:
 
 I based the RF source design on my previous [RF signal generator](https://github.com/szoftveres/embedded_middleware/tree/main/deployments/siggen) (MAX2871 PLL and BDA4700 attenuator), and appended it with the aforementioned directional coupler and LNAs, an ADL5802 mixer, a Qorvo QPC6324 high-isolation RF switch, and IF/baseband analog circuitry, to make it a functional vector network analyzer.
 
-#### DSP / Controller Board
+### DSP / Controller Board
 
 The design is covered [here](https://github.com/szoftveres/embedded_middleware/tree/main/deployments/dsp_stm32H7).
 
@@ -44,7 +44,7 @@ The common 20 MHz reference clock for the entire VNA originates from the DSP / C
 
 The DSP / controller board is also responsile for controlling the PLLs, attenuator and the RF switch on the RF board, via SPI bus and GPIO. The ribbon cables -that connect the DSP to the RF board- have a ground wire (or capacitively grounded power wire) going between each signal wire (G-S-G-S-G... topology) as well as all the digital lines are damped by 47 Ω resistors, for minimal crosstalk. The analog IF lines are also driven by 47 Ω source impedance and are capacitively filtered on both ends for higher frequencies - since the IF frequency is low (10 kHz), no further cable shielding is necessary.
 
-#### Host PC software
+### Host PC software
 
 GNU Octave has some built-in functions and widgets that can be used to create a simple GUI; the benefit is that (just like with Python) the resulting software can run on most major OS platforms (Linux, Windows, Mac); these UI toolkits are also available in Matlab.
 
@@ -76,7 +76,7 @@ On this VNA, through-only correction results is a somewhat limited dynamic range
 
 ![cal_iso_uncorrected](cal_iso_uncorrected.png)
 
-The dynamic range can be increased by measuring the signal leakage and including it in the error correction calculations. The assumption is that the (previously measured) leakage adds to the S2,1 measurement of the through standard as well as of the DUT, therefore once it is known ("isolation" cal measurement), it can be subtracted from both. The equation changes like this:
+The dynamic range can be increased by measuring the signal leakage, and subtracting it from the measurements during the error correction process. The assumption is that the (previously characterized) leakage is always present, and equally adds to the S2,1 measurement of the through standard as well as of the DUT, therefore it can be subtracted from both. The equation changes like this:
 
 ![eq2](eq2.png)
 
@@ -93,7 +93,7 @@ The result is a significant S2,1 dynamic range improvement on this VNA. Any furt
 
 ## Measurements
 
-#### 440 MHz GaAs Low Noise Amplifier
+### 440 MHz GaAs Low Noise Amplifier
 
 The design is [covered here](https://github.com/szoftveres/RF_Microwave/tree/main/Amplifier/gaas_mesfet).
 
@@ -105,7 +105,7 @@ RF power level was set to about -25 dBm. A 20 dB attenuator was added before Por
 
 Measuring a small-signal device like this LNA at such low power level requires a (commercially expensive) VNA that has RF level setting capability and sufficient dynamic range; this inexpensive DIY VNA has no problem with it.
 
-#### SMA cable phase stability measurement at 5.5 GHz
+### SMA cable phase stability measurement at 5.5 GHz
 
 A cheap RG316 SMA cable was included in the through calibration, then it was bent at a sharp curve to observe phase change at high frequency.
 
@@ -123,7 +123,7 @@ Bent:
 
 The difference between straight and bent states at 5.5 GHz is approximately -2.7°, meaning that the delay slightly decreases with bending, presumably because the center conductor is squished and therefore the RF path is shortened. After straightening the cable out, the phase shift returned to near its original value.
 
-#### LNA gain compression measurement, power sweep
+### LNA gain compression measurement, power sweep
 
 S2,1 power sweep of a [discrete BJT LNA](https://github.com/szoftveres/RF_microwave/tree/main/Amplifier/cascode) at 915 MHz, showing gain compression with increasing input power. The VNA can only provide about -5 dBm RF power at its maximum output setting, which is barely sufficient to overdrive the DUT LNA, therefore a driver preamp was added, which brings up the maximum power level to about +5 dBm; this preamp as well as a 20 dB attenuator was included in the through calibration.
 
@@ -143,7 +143,7 @@ Linearity of the measurement system:
 
 The driver preamp is capable of producing more than +10 dBm on its output before saturation, therefore it is able to operate in its linear region up to the maximum required +5 dBm level (it has 10 dB gain and the VNA can produce -5 dBm at most). The combined insertion loss of the DUT (LNA with 18 dB gain) and the 20 dB attenuator is -2 dB, which could theretically bring the VNA Port 2 receiver into compression by exposing it to +3 dBm power level (which is more than what it's designed for). However the DUT starts compressing approximately 10 dB below that point, therefore the power level at the VNA receiver never reaches more than approximately -5 dBm, which is within its linear region. The output of the LNA is tuned, meaning that higher order harmonic products that could also reach high levels (inherent result of overdriving the DUT) are naturally attenuated.
 
-#### Time-Domain Reflectometry
+### Time-Domain Reflectometry
 
 Frequency-domain linear sweep of reflection can be converted into time-domain reflection profile, by inverse Fourier-transform, as described [here](https://github.com/szoftveres/RF_Microwave/tree/main/tdr). The time-resolution is a function of the bandwidth (fmax - fmin) of the measurement, while the unambiguous range is determined by the number of measurement points. The result can be further turned into an impedance profile, by integrating the impedance changes along the X (time) axis. The resultig time-domain impedance profile is very useful for visualizing discontinuities along a transmission line. 
 
