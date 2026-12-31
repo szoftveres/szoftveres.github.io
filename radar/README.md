@@ -36,9 +36,9 @@ The on-board trimmer (RV1) sets the center frequency of the oscillator anywhere 
 
 The driver amplifier amplifies the signal from the VCO, to an RF level where it's sufficient to drive the mixer through the Wilkinson splitter - the Mini-Circuits ADE-5+ mixer used in this project requires +7 dBm LO power, hence the driver amplifier has to be able to provide +10 dBm at its output. The other branch of the Wilkinson splitter either directly sends the RF signal to the Tx antenna, or can drive a PA for more Tx output power.
 
-The driver amplifier is essentially a balanced-amp version of the Rx antenna LNA (discussed below), it's covered on a [common design page](https://github.com/szoftveres/RF_Microwave/tree/main/Amplifier/cascode).
+The driver amplifier is essentially a balanced-amp version of the Rx antenna LNA (discussed below), it's covered on a [common design page](../cascode).
 
-![driver](https://raw.githubusercontent.com/szoftveres/RF_Microwave/main/Amplifier/cascode/balanced_photo.jpg)
+![driver](../cascode/balanced_photo.jpg)
 
 ### Antennas
 
@@ -60,11 +60,11 @@ Simulated array factor and far-field pattern (OpenEMS) for one array:
 
 The role of the receiver antenna LNA is to overcome the NF contributions of the mixer, as well as to maintain linear amplification at the presence of a nearby powerful Tx signal source.
 
-The design is covered in [this page](https://github.com/szoftveres/RF_Microwave/tree/main/Amplifier/cascode) (the above mentioned driver amplifier is also discussed on this page).
+The design is covered in [this page](../cascode) (the above mentioned driver amplifier is also discussed on this page).
 
 A long, lossy cable between the antenna and the LNA can degrade the Rx path noise figure due to cable losses, therefore the LNA features an on-board bias-tee, and is physically placed directly at the receiving antenna. Power is supplied through the coax cable via another bias-tee at the radar electronics side.
 
-![lna](https://raw.githubusercontent.com/szoftveres/RF_Microwave/main/Amplifier/cascode/cascode_photo.jpg)
+![lna](../cascode/cascode_photo.jpg)
 
 ### Analog frontend
 
