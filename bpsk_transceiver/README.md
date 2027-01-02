@@ -36,7 +36,7 @@ In this receiver, the ADC sampling rate is 160ksps and the Costas-loop has a pha
 
 The IF amplifiers have 40 dB gain, and a pass-band between 200 Hz and 100 kHz.
 
-Using 160 ksps ADCs, the theoretical maximum symbol rate is 80 kbaud, however the bottleneck is the signal processing throughput capability of the STM32 microcontroller. Therefore symbol rate is limited to 4 kbaud, which allows convenient oversampling and additional symbol matched filtering in the [receiver DSP code](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c).
+Using 160 ksps ADCs, the theoretical maximum symbol rate is 80 kbaud, however the bottleneck is the signal processing throughput capability of the STM32 microcontroller. Therefore symbol rate is limited to 4 kbaud, which allows convenient oversampling and matched filtering of the symbols in the [receiver DSP code](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c).
 
 ### Sensitivity and dynamic range
 
@@ -46,17 +46,15 @@ Usually however the ADCs have less effective number of bits (ENOB) than 16, depe
 
 Maximum (ADC clipping limited) RF power level at the receiver LNA input is approximately -44 dBm, this is still well tolerated by the LNA and the mixer. In practice, the DSP is still able to demodulate slightly distorted (+3 dB above ADC clipping) but strong signals. Usually an automatic gain control (AGC) is used in receivers for increased dynamic range, however I mainly rely on the dynamic range of the 16 bit ADCs, mostly for simplicity, and also for being able to obtain absolute RSSI readings. Being able to cover 1:100 distance ratio in free space requires 40 dB dynamic range from the receiver, this can be achieved with a 7-bit ENOB ADC.
 
-### FM and FSK
+### FM and FSK demodulation
 
-The integral of the Costas-loop NCO control signal (accumulated phase rotation of the baseband signal) over a fixed time is directly proportional to the carrier offset (up to +/- 10 kHz), so sampling this information at a high enough rate can be used to demodulate FM or FSK, as well as to generally calculate (and display) carrier offset, to help tuning.
-
-The Costas-loop runs at 160 ksps, so accumulating the VCO tuning (+1 or -1) values for 16 steps results in a 4-bit, 10 ksps audio, which is sufficient for voice. Similarly, this accumulated value can be used to decode digital data.
+Integrating the NCO control signal over a fixed time period results in the carrier offset (the Costas-loop can track to +/- 10 kHz). The Costas-loop runs at 160 ksps, so accumulating the VCO tuning (+1 or -1) for 16 steps (essentially decimating by 16) results in 10 ksps 4-bit resolution audio, which is sufficient for voice, and can be directly sent to a DAC. Similarly, setting the integration time to the FSK symbol time, the accumulated carrier offset can be used to decode digital FSK data, at any bit rate, up to 80 kbaud/s. 
 
 ## BPSK Transmitter
 
 The modulator is a two-way RF switch (Qorvo QPC6324, operated by the MCU) which selects either the in-phase or the out-of-phase signal output of the main RF PLL (MAX2871 PLL), and puts it on the Tx port. For good I/Q balance at the highest carrier frequencies, the differential pair RF PCB traces must be length-matched between the RF source and the RF switch.
 
-This primitive BPSK modulation method was chosen for simplicity as well as perfect fit for purpose. The STM32H7 microcontroller only has one DAC, which precludes any I/Q baseband signal to be generated. 
+This primitive BPSK modulation method was chosen for simplicity as well as because its perfect fit for purpose. The main MCU only has one DAC, which precludes any I/Q baseband signal to be generated. 
 
 ![rfclose](rfclose.jpg)
 
