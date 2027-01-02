@@ -24,6 +24,8 @@ A zero-IF receiver directly downconverts the RF signal to complex baseband I an 
 
 One of the most common problem with zero-IF receivers is the theoretical necessity of DC coupling of the baseband signal all the way from the mixer to the ADC through high-gain IF stages. A high-gain baseband DC amplifier can turn a small mixer DC offset into a massive DC overload at the ADCs. However, if there's plenty of digital symbol (and subsequently phase) transition in the tranmsitted signal, the received baseband I and Q signals will have sufficient AC content (as [this very inspirational artcle](https://s53mv.s56g.net/archive/p024.pdf) describes) to be able to pass through a high-gain, but AC coupled baseband amplifier. This AC content can be added by the transmitter using e.g. [scrambling/whitening](https://en.wikipedia.org/wiki/Scrambler) or [Manchester-coding](https://en.wikipedia.org/wiki/Manchester_code)
 
+Receiver block diagram:
+
 [![block_diagram](BPSK_Rx_block_diagram.png)](BPSK_Rx_block_diagram.png)
 
 DSP code: [bpsk_transceiver.c](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c)
