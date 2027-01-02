@@ -2,13 +2,15 @@
 
 [[go back](../)]
 
-A project using fundamental RF- and analog components (mixers, PLLs, IF amplifiers, etc..), and software within an STM32 microcontroller, to build a general coverage BPSK transceiver.
+## Introduction
+
+Many digital transceivers are readily available as a single-chip solution, usually made for one or more popular frequency bands. However these platforms don't give an opportunity to make tweaks and changes to their inner workings, so consequently cannot be used for experimentation, or for trying out different concepts. This project tries to fill that gap, and also provides a very broad radio frequency coverage, giving opportunity to make experiments on frequencies up to 6 GHz. It makes use of fundamental RF- and analog components (mixers, PLL, IF amplifiers, etc..), and DSP software within an STM32 microcontroller.
 
 ![sys](sys.jpg)
 
 ## Design
 
-When building a basic, simple digital transceiver from scratch, usually three fundamental modulation methods are available: ASK, FSK and PSK. Of these three, PSK is the simplest from hardware perspective; transmitting PSK only requires transmitting in- and out pf phase of the RF signal, which can be done with an RF swith - for all other cases, at least a suitable broadband upconverting mixer is needed. PSK requires carrier synchronization between the receiver and transmitter, this can be done using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below).
+When building a basic, simple digital transceiver from scratch, usually three fundamental modulation methods are available: ASK, FSK and PSK. Of these three, PSK is the simplest from hardware perspective; transmitting PSK only requires transmitting in- and out pf phase of the RF signal, which can be done with an RF swith - for all other cases, *at least* a suitable broadband upconverting mixer is necessary. Receiving PSK requires carrier synchronization between the receiver and transmitter, this can be done using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below).
 
 Because I wanted to make the hardware architecture of the receiver as simple as possible (single MAX2871 PLL for continuous tuning between 24 MHz - 6 GHz), I chose the zero-IF architecture.
 
@@ -16,7 +18,7 @@ Because I wanted to make the hardware architecture of the receiver as simple as 
 
 ## Zero-IF receiver
 
-A zero-IF receiver directly downconverts the RF signal to complex baseband I an Q signal paths (0° and 90°) using two RF mixers. A carrier mismatch between the transmitter and receiver manifests itself as a continuous phase rotation. Luckily, an off-the-shelf RF downconverting mixer (ADL5380) is conveniently available; inside, it splits the LO signal (using polyphase filters) into I and Q components, and downconverts the RF signal into I and Q baseband paths.
+A zero-IF receiver directly downconverts the RF signal to complex baseband I an Q signal paths (0° and 90°) using two RF mixers. A carrier mismatch between the transmitter and receiver manifests itself as a continuous phase rotation. Luckily, an off-the-shelf RF downconverting mixer (ADL5380) is available; inside, it splits the LO in quadrature over a broad frequency range (using polyphase filters), and downconverts the RF signal into I and Q baseband paths.
 
 ![adl5380](adl5380.png)
 
@@ -26,13 +28,13 @@ One of the most common problem with zero-IF receivers is the theoretical necessi
 
 DSP code: [bpsk_transceiver.c](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c)
 
-Continuous baseband phase rotation (caused by mismatched carrier between the transmitter and receiver) is de-rotated in [STM32 software](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c) using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop). A Costas-loop is able to track slow phase rotation (using its NCO and complex multiplier), and changes state when an *abrupt* 180° phase switch (BPSK symbol transition) happens. The difference between a phase change due to BPSK modulation vs. phase change due to carrier phase rotation, is the slew rate. Consequently, the entire signal chain (e.g. preceding IF stages, ADC sample rate) must support sufficiently high baseband frequency content.
+Continuous baseband phase rotation (caused by mismatched carrier between the transmitter and receiver) is de-rotated in [STM32 software](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c) using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop). A Costas-loop is able to track slow phase rotation (using its NCO and complex multiplier), and changes state when an *abrupt* 180° phase switch (BPSK symbol transition) happens. The difference between a phase change due to BPSK modulation vs. phase change due to carrier phase rotation, is the slew rate. Therefore, robust symbol transition detection requires broadband IF stages (MCP6292 10 MHz opamps) and high ADC sample.
 
 Oscilloscope picture (time domain, and X-Y mode) showing phase rotation and abrupt 180° BPSK bit transitions. The probes are connected to the I and Q outputs if the IF amplifiers:
 
 ![scope_yt](scope_yt.jpg)  ![scope_xy](scope_xy.jpg)
 
-In this receiver, the ADC sampling rate is 160ksps and the Costas-loop has a phase angle resolution of 22.5° (1/16 of a full circle), consequently it can track up to +/- 10 kHz carrier offset; The MAX2871 PLL can be tuned in 10 kHz steps, so radio link can be established as long as the receiver is tuned to either of the adjacent frequencies (within 10 kHz) of a transmitter's mismatched carrier.
+In this receiver, the ADC sampling rate is 160ksps and the Costas-loop has a phase angle resolution of 22.5° (1/16 of a full circle), consequently it can track up to +/- 10 kHz carrier offset; The MAX2871 PLL can be tuned in 10 kHz steps, so digital radio link can be established as long as the receiver is tuned to either of the adjacent frequencies (within 10 kHz) of a transmitter's mismatched carrier.
 
 The IF amplifiers have 40 dB gain, and a pass-band between 200 Hz and 100 kHz.
 
@@ -48,7 +50,7 @@ Maximum (ADC clipping limited) RF power level at the receiver LNA input is appro
 
 ### FM and FSK demodulation
 
-Integrating the NCO control signal over a fixed time period results in the carrier offset (the Costas-loop can track to +/- 10 kHz). The Costas-loop runs at 160 ksps, so accumulating the VCO tuning (+1 or -1) for 16 steps (essentially decimating by 16) results in 10 ksps 4-bit resolution audio, which is sufficient for voice, and can be directly sent to a DAC. Similarly, setting the integration time to the FSK symbol time, the accumulated carrier offset can be used to decode digital FSK data, at any bit rate, up to 80 kbaud/s. 
+Integrating the NCO control signal over a fixed time period results in the carrier offset (the Costas-loop can track to +/- 10 kHz). The Costas-loop runs at 160 ksps, so accumulating the VCO tuning (+1 or -1) for 16 steps (essentially decimating by 16) results in 10 ksps 4-bit resolution audio, which is sufficient for voice, and can be directly sent to a DAC. Similarly, setting the integration time to the FSK symbol time, and accumulating the phase rotation within this time window results in a positive or negative number, which can be used to decode binary FSK data, at any bit rate, up to 80 kbaud/s. 
 
 ## BPSK Transmitter
 
