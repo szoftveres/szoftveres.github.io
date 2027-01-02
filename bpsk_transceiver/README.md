@@ -10,19 +10,17 @@ Many digital transceivers are readily available as a single-chip solution, usual
 
 ## Design
 
-When building a basic, simple digital transceiver from scratch, usually three fundamental modulation methods are available: ASK, FSK and PSK. Of these three, PSK is the simplest from hardware perspective; transmitting PSK only requires transmitting in- and out pf phase of the RF signal, which can be done with an RF swith - for all other cases, *at least* a suitable broadband upconverting mixer is necessary. Receiving PSK requires carrier synchronization between the receiver and transmitter, this can be done using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) (in software, below).
-
-Because I wanted to make the hardware architecture of the receiver as simple as possible (single MAX2871 PLL for continuous tuning between 24 MHz - 6 GHz), I chose the zero-IF architecture.
+When building a basic, simple digital transceiver from scratch, usually three fundamental modulation methods are available: ASK, FSK and PSK. Of these three, PSK is the simplest from hardware perspective; transmitting PSK only requires transmitting in- and out pf phase of the RF signal, which can be done with an RF swith. Receiving PSK requires carrier synchronization between the receiver and transmitter, this can be done using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop) at baseband, in software.
 
 [![schem_thumb](schem_thumb.png)](schem.pdf)
 
 ## Zero-IF receiver
 
-A zero-IF receiver directly downconverts the RF signal to complex baseband I an Q signal paths (0° and 90°) using two RF mixers. A carrier mismatch between the transmitter and receiver manifests itself as a continuous phase rotation. Luckily, an off-the-shelf RF downconverting mixer (ADL5380) is available; inside, it splits the LO in quadrature over a broad frequency range (using polyphase filters), and downconverts the RF signal into I and Q baseband paths.
+A zero-IF receiver directly downconverts the RF signal to complex baseband I an Q signal paths (0° and 90°) using two RF mixers. Luckily, an off-the-shelf dual RF downconverting mixer (ADL5380) is available; inside, it splits the LO into two, 90° shifted versions, over a broad frequency range (using polyphase filters), and downconverts the RF signal into I and Q baseband paths. A carrier mismatch between the transmitter and receiver manifests itself as a continuous phase rotation of the baseband complex signal.
 
 ![adl5380](adl5380.png)
 
-One of the most common problem with zero-IF receivers is the theoretical necessity of DC coupling of the baseband signal all the way from the mixer to the ADC through high-gain IF stages. A high-gain baseband DC amplifier can turn a small mixer DC offset into a massive DC overload at the ADCs. However, if there's plenty of digital symbol (and subsequently phase) transition in the tranmsitted signal, the received baseband I and Q signals will have sufficient AC content (as [this very inspirational artcle](https://s53mv.s56g.net/archive/p024.pdf) describes) to be able to pass through a high-gain, but AC coupled baseband amplifier. This AC content can be added by the transmitter using e.g. [scrambling/whitening](https://en.wikipedia.org/wiki/Scrambler) or [Manchester-coding](https://en.wikipedia.org/wiki/Manchester_code)
+One of the most common problem with zero-IF receivers is the theoretical necessity of DC coupling of the baseband signal all the way from the mixer to the ADC through high-gain IF stages. A high-gain DC-coupled amplifier can turn a small mixer DC offset into a massive DC overload at the ADCs. However, if there's plenty of digital symbol (and subsequently phase) transition in the tranmsitted signal, the received baseband I and Q signals will have sufficient AC content (as [this very inspirational artcle](https://s53mv.s56g.net/archive/p024.pdf) describes) to be able to pass through a high-gain, but AC coupled baseband amplifier. This AC content can be added by the transmitter using e.g. [scrambling/whitening](https://en.wikipedia.org/wiki/Scrambler) or [Manchester-coding](https://en.wikipedia.org/wiki/Manchester_code)
 
 Receiver block diagram:
 
