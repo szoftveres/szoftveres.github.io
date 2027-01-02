@@ -28,7 +28,7 @@ Receiver block diagram:
 
 DSP code: [bpsk_transceiver.c](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c)
 
-Continuous baseband phase rotation (caused by mismatched carrier between the transmitter and receiver) is de-rotated in [STM32 software](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c) using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop). A Costas-loop is able to track slow phase rotation (using its NCO and complex multiplier), and changes state when an *abrupt* 180° phase switch (BPSK symbol transition) happens. The difference between a phase change due to BPSK modulation vs. phase change due to carrier phase rotation, is the slew rate. Therefore, robust symbol transition detection requires broadband IF stages (MCP6292 10 MHz opamps) and high ADC sample.
+Continuous baseband phase rotation (caused by mismatched carrier between the transmitter and receiver) is de-rotated in [STM32 software](https://github.com/szoftveres/embedded_middleware/blob/main/deployments/dsp_stm32H7/Src/bpsk_transceiver.c) using a [Costas-loop](https://en.wikipedia.org/wiki/Costas_loop). A Costas-loop is able to track slow phase rotation (using its NCO and complex multiplier), and changes state when an *abrupt* 180° phase switch (BPSK symbol transition) happens. The difference between a phase change due to BPSK modulation vs. phase change due to carrier phase rotation, is the slew rate. Therefore, robust symbol transition detection requires broadband IF stages (MCP6292 10 MHz opamps) and high sampling rate.
 
 Oscilloscope picture (time domain, and X-Y mode) showing phase rotation and abrupt 180° BPSK bit transitions. The probes are connected to the I and Q outputs if the IF amplifiers:
 
@@ -50,7 +50,7 @@ Maximum (ADC clipping limited) RF power level at the receiver LNA input is appro
 
 ### FM and FSK demodulation
 
-Integrating the NCO control signal over a fixed time period results in the carrier offset (the Costas-loop can track to +/- 10 kHz). The Costas-loop runs at 160 ksps, so accumulating the VCO tuning (+1 or -1) for 16 steps (essentially decimating by 16) results in 10 ksps 4-bit resolution audio, which is sufficient for voice, and can be directly sent to a DAC. Similarly, setting the integration time to the FSK symbol time, and accumulating the phase rotation within this time window results in a positive or negative number, which can be used to decode binary FSK data, at any bit rate, up to 80 kbaud/s. 
+The integral of the NCO control signal of the Costas-loop over a fixed time period is proportional to the absolute carrier offset (the Costas-loop can track to +/- 10 kHz). At 160 ksps, the integral of the NCO control value (+1 or -1) over 16 samples (essentially decimating by 16) results in 10 ksps 4-bit resolution audio, which is sufficient for voice, and can be directly sent to a DAC. Similarly, accumulating the NCO control signal (phase rotation) for a given digital symbol time (up to 80 kbaud) results in the demodulated digital data of an FSK signal.
 
 ## BPSK Transmitter
 
@@ -58,7 +58,7 @@ The modulator is a two-way RF switch (Qorvo QPC6324, operated by the MCU) which 
 
 This primitive BPSK modulation method was chosen for simplicity as well as because its perfect fit for purpose. The main MCU only has one DAC, which precludes any I/Q baseband signal to be generated.
 
-Without further amplification, the output power is less than 1 mW (0 dBm). 
+Without further amplification, the output power of the module is less than 1 mW (0 dBm), which is plenty for short distance experiments. 
 
 ![rfclose](rfclose.jpg)
 
