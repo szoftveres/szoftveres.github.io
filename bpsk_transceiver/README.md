@@ -4,7 +4,7 @@
 
 ## Introduction
 
-Many digital transceivers are readily available as a single-chip solution, usually made for one or more popular frequency bands. However these platforms don't give an opportunity to make tweaks and changes to their inner workings, so consequently cannot be used for experimentation, or for trying out different concepts. This project tries to fill that gap, and also provides a very broad radio frequency coverage, giving opportunity to make experiments on frequencies up to 6 GHz. It makes use of fundamental RF- and analog components (mixers, PLL, IF amplifiers, etc..), and DSP software within an STM32 microcontroller.
+Many digital transceivers are readily available as a single-chip solution, usually made for one or more popular frequency bands. However these platforms don't give an opportunity to make tweaks and changes to their inner workings, so consequently cannot be used for experimentation, or for trying out different concepts. This project tries to fill that gap, and also provides a very broad radio frequency coverage, giving opportunity to make experiments (with license, or at low power on ISM bands, complying with local rules) on frequencies up to 6 GHz. It makes use of fundamental RF- and analog components (mixers, PLL, IF amplifiers, etc..), and DSP software within an STM32 microcontroller.
 
 ![sys](sys.jpg)
 
@@ -58,11 +58,15 @@ Integrating the NCO control signal over a fixed time period results in the carri
 
 The modulator is a two-way RF switch (Qorvo QPC6324, operated by the MCU) which selects either the in-phase or the out-of-phase signal output of the main RF PLL (MAX2871 PLL), and puts it on the Tx port. For good I/Q balance at the highest carrier frequencies, the differential pair RF PCB traces must be length-matched between the RF source and the RF switch.
 
-This primitive BPSK modulation method was chosen for simplicity as well as because its perfect fit for purpose. The main MCU only has one DAC, which precludes any I/Q baseband signal to be generated. 
+This primitive BPSK modulation method was chosen for simplicity as well as because its perfect fit for purpose. The main MCU only has one DAC, which precludes any I/Q baseband signal to be generated.
+
+Without further amplification, the output power is less than 1 mW (0 dBm). 
 
 ![rfclose](rfclose.jpg)
 
 ## DSP Microcontroller
+
+To accurately capture the phase of the baseband signal, sampling and A/D conversion of the I and Q channels must happen at the exact same time. The STM32H line microcontrollers feature a *dual simultaneous mode*, which can be enabled on ADC1 and ADC2; in this configuration, triggering ADC1 starts a conversion on both channels. 
 
 The design of the DSP/MCU board is covered [here](https://github.com/szoftveres/embedded_middleware/tree/main/deployments/dsp_stm32H7).
 
